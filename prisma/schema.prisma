@@ -16,6 +16,17 @@ model AutoModSetting {
   @@map("automod")
 }
 
+model AutoModWhitelist {
+  id         Int    @id @default(autoincrement())
+  guildId    String @map("guild_id")
+  targetType String @map("target_type") // user | role | channel
+  targetId   String @map("target_id")
+
+  @@unique([guildId, targetType, targetId])
+  @@index([guildId])
+  @@map("automod_whitelist")
+}
+
 model Warn {
   id      Int    @id @default(autoincrement())
   guildId String @map("guild_id")
@@ -52,3 +63,4 @@ model MigrationFlag {
 
   @@map("migration_flags")
 }
+

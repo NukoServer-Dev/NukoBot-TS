@@ -22,6 +22,31 @@ async function warn(guildId: string, userId: string): Promise<number> {
   return count;
 }
 
+async function isWhitelisted(message: any, guildId: string): Promise<boolean> {
+  const userId = message?.author?.id ? String(message.author.id) : null;
+  const channelId = message?.channelId
+    ? String(message.channelId)
+    : (message?.channel?.id ? String(message.channel.id) : null);
+
+  const roleIdsRaw =
+    (message?.member?.roles?.cache && typeof message.member.roles.cache.keys === "function")
+      ? Array.from(message.member.roles.cache.keys())
+      : (Array.isArray(message?.member?.roles?.roleIds) ? message.member.roles.roleIds : []);
+  const roleIds = roleIdsRaw.map((v: any) => String(v));
+
+  const or: any[] = [];
+  if (userId) or.push({ targetType: "user", targetId: userId });
+  if (channelId) or.push({ targetType: "channel", targetId: channelId });
+  for (const rid of roleIds) or.push({ targetType: "role", targetId: rid });
+  if (or.length === 0) return false;
+
+  const hit = await prisma.autoModWhitelist.findFirst({
+    where: { guildId, OR: or },
+    select: { id: true },
+  });
+  return !!hit;
+}
+
 async function executePunishmentMessage(message: any, action: string, memo: string, count: number) {
   if (action === "send_message") {
     const channel = message?.channel;
@@ -44,6 +69,8 @@ export function registerFluxerAutoMod(client: FluxerClient) {
 
       const guildId = message.guildId ?? message.guild?.id;
       if (!guildId) return;
+
+      if (await isWhitelisted(message, String(guildId))) return;
 
       const enabled = await getEnabledAutomods(String(guildId));
       const enabledSet = new Set(enabled.map((r: any) => r.automodId));

@@ -39,7 +39,10 @@ function usageText() {
     "`!.automod create <automod_id>`\n" +
     "`!.automod delete <automod_id>`\n" +
     "`!.automod punishment <count> <action>`\n" +
-    "`!.automod punishments`\n\n" +
+    "`!.automod punishments`\n" +
+    "`!.automod whitelist list`\n" +
+    "`!.automod whitelist add <user|role|channel> <id_or_mention>`\n" +
+    "`!.automod whitelist remove <user|role|channel> <id_or_mention>`\n\n" +
     `AutoModのID一覧: ${AUTOMOD_IDS.join(", ")}`
   );
 }
@@ -71,6 +74,31 @@ function getGuild(context: CommandContext): any {
 function getMember(context: CommandContext): any {
   const msg: any = context.message;
   return msg?.member ?? null;
+}
+
+type WhitelistTargetType = "user" | "role" | "channel";
+
+function normalizeWhitelistType(v: string | undefined): WhitelistTargetType | null {
+  const s = (v ?? "").toLowerCase();
+  if (s === "user" || s === "member") return "user";
+  if (s === "role") return "role";
+  if (s === "channel") return "channel";
+  return null;
+}
+
+function parseTargetId(v: string | undefined): string | null {
+  if (!v) return null;
+  const m = String(v).match(/(\d{5,})/);
+  if (m?.[1]) return m[1];
+  const trimmed = v.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+function formatWhitelistTarget(type: string, id: string): string {
+  if (type === "user") return `user:<@${id}> (${id})`;
+  if (type === "role") return `role:<@&${id}> (${id})`;
+  if (type === "channel") return `channel:<#${id}> (${id})`;
+  return `${type}:${id}`;
 }
 
 async function hasManageGuild(context: CommandContext): Promise<boolean> {
@@ -136,12 +164,72 @@ async function execute(context: CommandContext, args: string[]) {
         .map((r: any) => `- ${r.count}回目: ${r.action}`)
         .join("\n") || "- 未設定";
 
+    const wlRows = await prisma.autoModWhitelist.findMany({
+      where: { guildId },
+      orderBy: [{ targetType: "asc" }, { targetId: "asc" }],
+    });
+    const wlText =
+      wlRows.length > 0
+        ? wlRows.map((r: any) => `- ${formatWhitelistTarget(String(r.targetType), String(r.targetId))}`).join("\n")
+        : "- 未設定";
+
     await reply(
       context,
-      `**AutoMod設定**\n${automodLines.join("\n")}\n\n**警告時のアクション**\n${punishText}`,
+      `**AutoMod設定**\n${automodLines.join("\n")}\n\n**警告時のアクション**\n${punishText}\n\n**ホワイトリスト（AutoMod対象外）**\n${wlText}`,
     );
     return;
   }
+  if (sub === "whitelist" || sub === "wl") {
+    const action = (args[1] ?? "list").toLowerCase();
+    if (action === "list") {
+      const wlRows = await prisma.autoModWhitelist.findMany({
+        where: { guildId },
+        orderBy: [{ targetType: "asc" }, { targetId: "asc" }],
+      });
+      const wlText =
+        wlRows.length > 0
+          ? wlRows.map((r: any) => `- ${formatWhitelistTarget(String(r.targetType), String(r.targetId))}`).join("\n")
+          : "- 未設定";
+      await reply(context, `**AutoModホワイトリスト（対象外）**\n${wlText}`);
+      return;
+    }
+
+    if (action === "add" || action === "remove" || action === "delete") {
+      const targetType = normalizeWhitelistType(args[2]);
+      const targetId = parseTargetId(args[3]);
+      if (!targetType || !targetId) {
+        await reply(context, "使用方法: `!.automod whitelist add|remove <user|role|channel> <id_or_mention>`");
+        return;
+      }
+
+      if (action === "add") {
+        await prisma.autoModWhitelist.upsert({
+          where: { guildId_targetType_targetId: { guildId, targetType, targetId } },
+          update: {},
+          create: { guildId, targetType, targetId },
+        });
+        await reply(context, `ホワイトリストに追加しました: ${formatWhitelistTarget(targetType, targetId)}`);
+        return;
+      }
+
+      const existing = await prisma.autoModWhitelist.findUnique({
+        where: { guildId_targetType_targetId: { guildId, targetType, targetId } },
+      });
+      if (!existing) {
+        await reply(context, "その項目はホワイトリストに登録されていません。");
+        return;
+      }
+      await prisma.autoModWhitelist.delete({
+        where: { guildId_targetType_targetId: { guildId, targetType, targetId } },
+      });
+      await reply(context, `ホワイトリストから削除しました: ${formatWhitelistTarget(targetType, targetId)}`);
+      return;
+    }
+
+    await reply(context, "使用方法: `!.automod whitelist list|add|remove <user|role|channel> <id_or_mention>`");
+    return;
+  }
+
   if (sub === "create") {
     const automodId = args[1] as AutoModId | undefined;
     if (!automodId) return reply(context, "使用方法: `!.automod create <automod_id>`");
