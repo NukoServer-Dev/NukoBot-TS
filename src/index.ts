@@ -8,6 +8,7 @@ import { config } from "dotenv";
 import { importFromSqliteIfNeeded, prisma } from "./lib/db.js";
 import { registerFluxerAutoMod } from "./features/automod.js";
 import { registerFluxerRolePanel } from "./features/rolePanel.js";
+import { registerFluxerLinkButton } from "./features/linkButton.js";
 
 config();
 
@@ -47,6 +48,7 @@ if (process.env.BOT_TYPE == "discord") {
 
     registerFluxerAutoMod(fluxerClient);
     registerFluxerRolePanel(fluxerClient);
+    registerFluxerLinkButton(fluxerClient);
 
     fluxerClient.on("ready", () => {
         console.log("Ready.")

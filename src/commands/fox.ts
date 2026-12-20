@@ -5,7 +5,8 @@ const commandName = "fox";
 const commandData: Commands = {
   name: "fox",
   description: "狐の画像を表示します。",
-  allowSocialType: ["discord", "fluxer"]
+  allowSocialType: ["discord", "fluxer"],
+  options: []
 }
 
 type FoxAPI = {

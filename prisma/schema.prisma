@@ -4,7 +4,6 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
 model AutoModSetting {
@@ -64,3 +63,13 @@ model MigrationFlag {
   @@map("migration_flags")
 }
 
+model LinkButton {
+  id        Int    @id @default(autoincrement())
+  channelId String @map("channel_id")
+  messageId String @map("message_id")
+  emoji     String @map("emoji")
+  link      String @map("link")
+
+  @@unique([channelId, messageId, emoji])
+  @@map("link_buttons")
+}

@@ -1,19 +1,30 @@
 import { PrismaClient } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
 import { DatabaseSync } from "node:sqlite";
 import fs from "node:fs";
 import path from "node:path";
 
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
-export const prisma =
-  globalForPrisma.prisma ??
-  new PrismaClient({
+function createPrismaClient(): PrismaClient {
+  const connectionString = process.env.DATABASE_URL;
+  if (!connectionString) {
+    throw new Error("DATABASE_URL is not set (required for Prisma PostgreSQL adapter).");
+  }
+
+  const adapter = new PrismaPg({ connectionString });
+  return new PrismaClient({
+    adapter,
     log: process.env.PRISMA_LOG === "1" ? ["warn", "error"] : ["error"],
   });
+}
+
+export const prisma = globalForPrisma.prisma ?? createPrismaClient();
 
 if (process.env.NODE_ENV !== "production") {
   globalForPrisma.prisma = prisma;
 }
+
 
 function tableExists(db: DatabaseSync, table: string): boolean {
   const row = db
@@ -170,3 +181,4 @@ export async function importFromSqliteIfNeeded(): Promise<void> {
 
   console.log("[db] SQLite import completed.");
 }
+

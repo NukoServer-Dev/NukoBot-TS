@@ -49,7 +49,7 @@ async function execute(context: CommandContext) {
                     fields: [
                         {
                             name: "管理コマンド",
-                            value: "`!.rp` `!.automod` `!.clear_warn`"
+                            value: "`!.rp` `!.automod` `!.clear_warn` `!.button`"
                         },
                         {
                             name: "情報コマンド",

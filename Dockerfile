@@ -2,13 +2,16 @@
 FROM node:26-slim AS base
 WORKDIR /app
 
-# Install deps
+# Install deps (npm cache is reused across builds via BuildKit cache mount)
 COPY package.json package-lock.json* ./
-RUN npm ci
+RUN --mount=type=cache,target=/root/.npm \
+    npm ci --prefer-offline --no-audit --no-fund
 
-# Generate Prisma client
+# Generate Prisma client (Prisma 7 reads datasource/migration config from prisma.config.ts)
 COPY prisma ./prisma
-RUN npx prisma generate
+COPY prisma.config.ts ./prisma.config.ts
+RUN --mount=type=cache,target=/root/.npm \
+    npx prisma generate
 
 # Build
 COPY tsconfig.json ./
