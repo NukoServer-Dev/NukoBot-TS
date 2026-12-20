@@ -12,6 +12,7 @@ services:
       interval: 5s
       timeout: 5s
       retries: 20
+    restart: always
 
   bot:
     build: .
@@ -28,7 +29,7 @@ services:
     volumes:
       # Mount existing SQLite data so first startup can import settings.
       - ./data:/app/data
-    restart: unless-stopped
+    restart: always
 
 volumes:
   postgres_data:
