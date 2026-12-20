@@ -18,7 +18,8 @@ async function execute(context: CommandContext) {
         await context.interaction.editReply({
             embeds: [
                 {
-                    description: `ぬこぬこBotの使い方です↓`,
+                    title: "🐈ぬこぬこBotの使い方",
+                    description: `コマンドはすべて\`/\`から始まります。`,
                     footer: {
                         text: `ぬこぬこ鯖 / ${context.interaction.client.guilds.cache.size}サーバー`
                     },
@@ -40,7 +41,8 @@ async function execute(context: CommandContext) {
         await context.message.reply({
             embeds: [
                 {
-                    description: `ぬこぬこBotの使い方です↓`,
+                    title: "🐈ぬこぬこBotの使い方",
+                    description: `コマンドはすべて\`!.\`から始まります。`,
                     footer: {
                         text: `ぬこぬこ鯖 / ${context.message.client.guilds.cache.size}サーバー`
                     },
