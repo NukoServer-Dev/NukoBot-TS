@@ -35,6 +35,7 @@ const commandData: Commands = {
 function usageText() {
   return (
     "使用方法:\n" +
+    "`!.automod settings`\n" +
     "`!.automod create <automod_id>`\n" +
     "`!.automod delete <automod_id>`\n" +
     "`!.automod punishment <count> <action>`\n" +
@@ -110,6 +111,37 @@ async function execute(context: CommandContext, args: string[]) {
     return;
   }
 
+
+  if (sub === "settings" || sub === "list" || sub === "status") {
+    const enabledRows = await prisma.autoModSetting.findMany({
+      where: { guildId },
+      select: { automodId: true },
+    });
+    const enabled = new Set(enabledRows.map((r: any) => String(r.automodId)));
+
+    const automodLines = AUTOMOD_IDS.map((id) => {
+      const on = enabled.has(id);
+      const mark = on ? "✅ ON" : "❌ OFF";
+      const cfg = AUTOMODS[id];
+      return `- ${mark} \`${id}\` : ${cfg.name}`;
+    });
+
+    const punishRows = await prisma.punishment.findMany({
+      where: { guildId },
+      orderBy: { count: "asc" },
+    });
+    const punishText =
+      punishRows
+        .filter((r: any) => r.action !== "none")
+        .map((r: any) => `- ${r.count}回目: ${r.action}`)
+        .join("\n") || "- 未設定";
+
+    await reply(
+      context,
+      `**AutoMod設定**\n${automodLines.join("\n")}\n\n**警告時のアクション**\n${punishText}`,
+    );
+    return;
+  }
   if (sub === "create") {
     const automodId = args[1] as AutoModId | undefined;
     if (!automodId) return reply(context, "使用方法: `!.automod create <automod_id>`");
