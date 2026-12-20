@@ -29,6 +29,10 @@ async function execute(context: CommandContext) {
                             value: "`/omikuji` `/skin` `/fox` `/5000`"
                         },
                         {
+                            name: "情報コマンド",
+                            value: "`/user`"
+                        },
+                        {
                             name: "Bot関連",
                             value: "`/help`"
                         }

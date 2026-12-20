@@ -20,7 +20,8 @@ services:
       db:
         condition: service_healthy
     environment:
-      BOT_TYPE: fluxer
+      BOT_TYPE: ${BOT_TYPE}
+      DISCORD_TOKEN: ${DISCORD_TOKEN}
       FLUXER_TOKEN: ${FLUXER_TOKEN}
       DATABASE_URL: postgresql://nukobot:nukobot@db:5432/nukobot?schema=public
       # Path to legacy SQLite DB for one-time import (mounted below)

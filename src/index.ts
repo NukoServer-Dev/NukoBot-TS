@@ -26,7 +26,7 @@ if (process.env.BOT_TYPE == "discord") {
     })
 
     discordClient.on("clientReady", () => {
-        console.log("Ready.")
+        console.log("Ready: Discord")
     
         setInterval(() => {
             discordClient.user?.setActivity({
@@ -51,7 +51,7 @@ if (process.env.BOT_TYPE == "discord") {
     registerFluxerLinkButton(fluxerClient);
 
     fluxerClient.on("ready", () => {
-        console.log("Ready.")
+        console.log("Ready: Fluxer")
 
         setInterval(() => {
             fluxerClient.user?.setPresence({
