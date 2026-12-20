@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model AutoModSetting {
+  id        Int    @id @default(autoincrement())
+  guildId   String @map("guild_id")
+  automodId String @map("automod_id")
+
+  @@unique([guildId, automodId])
+  @@map("automod")
+}
+
+model Warn {
+  id      Int    @id @default(autoincrement())
+  guildId String @map("guild_id")
+  userId  String @map("user_id")
+  count   Int
+
+  @@unique([guildId, userId])
+  @@map("warns")
+}
+
+model Punishment {
+  id      Int    @id @default(autoincrement())
+  guildId String @map("guild_id")
+  action  String
+  count   Int
+
+  @@unique([guildId, count])
+  @@map("punishments")
+}
+
+model RolePanel {
+  id           Int    @id @default(autoincrement())
+  channelId    String @map("channel_id")
+  messageId    String @map("message_id")
+  emojiToRoles String @map("emoji_to_roles")
+
+  @@unique([channelId, messageId])
+  @@map("rolepanels")
+}
+
+model MigrationFlag {
+  key       String   @id
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("migration_flags")
+}

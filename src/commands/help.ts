@@ -48,6 +48,10 @@ async function execute(context: CommandContext) {
                     },
                     fields: [
                         {
+                            name: "管理コマンド",
+                            value: "`!.rp` `!.automod` `!.clear_warn`"
+                        },
+                        {
                             name: "楽しいコマンド",
                             value: "`!.omikuji` `!.skin`"
                         },

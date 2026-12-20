@@ -5,6 +5,9 @@ import { ActivityType, Client as DiscordClient, GatewayIntentBits } from "discor
 import { Client as FluxerClient } from "@fluxerjs/core";
 
 import { config } from "dotenv";
+import { importFromSqliteIfNeeded, prisma } from "./lib/db.js";
+import { registerFluxerAutoMod } from "./features/automod.js";
+import { registerFluxerRolePanel } from "./features/rolePanel.js";
 
 config();
 
@@ -42,26 +45,38 @@ if (process.env.BOT_TYPE == "discord") {
 } else if (process.env.BOT_TYPE == "fluxer") { // FluxerBot
     const fluxerClient = new FluxerClient({})
 
+    registerFluxerAutoMod(fluxerClient);
+    registerFluxerRolePanel(fluxerClient);
+
     fluxerClient.on("ready", () => {
         console.log("Ready.")
-    
+
         setInterval(() => {
             fluxerClient.user?.setPresence({
                 status: 'online',
-                customStatus: { text: `!.help | ${fluxerClient.guilds.size}鯖` },
+                customStatus: { text: `!.help | ${fluxerClient.guilds.size} servers` },
             });
         }, 10000)
     })
 
     botClient.fluxerClient = fluxerClient
 
-    if (process.env.FLUXER_TOKEN) {
-        botClient.login(process.env.BOT_TYPE, process.env.FLUXER_TOKEN)
-    } else {
-        console.warn("FluxerのTokenが無効です。")
-    }
-}
+    const startup = async () => {
+        try {
+            await importFromSqliteIfNeeded();
+        } catch (e) {
+            console.error("[db] SQLite import failed:", e);
+        }
 
+        if (process.env.FLUXER_TOKEN) {
+            await botClient.login(process.env.BOT_TYPE as "fluxer", process.env.FLUXER_TOKEN)
+        } else {
+            console.warn("Fluxer token is missing (FLUXER_TOKEN).")
+        }
+    };
+
+    void startup();
+}
 process.on("uncaughtException", (error) => {
     console.error("[Fatal] Uncaught Exception:", error);
 });

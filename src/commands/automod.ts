@@ -1,0 +1,192 @@
+import type { CommandContext, Commands } from "@nekodev123/botjs";
+import { prisma } from "../lib/db.js";
+
+export const AUTOMODS = {
+  invite: {
+    name: "Fluxer招待リンク",
+    description: "Fluxerの招待リンクを検出します。",
+    patterns: [/fluxer\.gg\/.+/i],
+    punishment: "招待リンクを送信した",
+    delete: true,
+  },
+  discord_invite: {
+    name: "Discord招待リンク",
+    description: "Discordの招待リンクを検出します。",
+    patterns: [/(discord\.(gg|com\/invite|app\.com\/invite)[/\\][\w-]+)/i],
+    punishment: "Discord招待リンクを送信した",
+    delete: true,
+  },
+} as const;
+
+export type AutoModId = keyof typeof AUTOMODS;
+export const AUTOMOD_IDS = Object.keys(AUTOMODS) as AutoModId[];
+export const ACTION_IDS = ["none", "send_message"] as const;
+export type ActionId = (typeof ACTION_IDS)[number];
+
+const commandName = "automod";
+
+const commandData: Commands = {
+  name: "automod",
+  description: "AutoMod設定（Fluxer）",
+  options: [],
+  allowSocialType: ["fluxer"],
+};
+
+function usageText() {
+  return (
+    "使用方法:\n" +
+    "`!.automod create <automod_id>`\n" +
+    "`!.automod delete <automod_id>`\n" +
+    "`!.automod punishment <count> <action>`\n" +
+    "`!.automod punishments`\n\n" +
+    `AutoModのID一覧: ${AUTOMOD_IDS.join(", ")}`
+  );
+}
+
+function invalidAutomodText() {
+  return `不正なAutoModのIDです。\n使用可能なID一覧: ${AUTOMOD_IDS.join(", ")}`;
+}
+
+async function reply(context: CommandContext, content: string) {
+  const msg: any = context.message;
+  if (msg?.reply) return msg.reply(content);
+}
+
+function getAuthorId(context: CommandContext): string | null {
+  const msg: any = context.message;
+  return msg?.author?.id ? String(msg.author.id) : null;
+}
+
+function getGuildId(context: CommandContext): string | null {
+  const msg: any = context.message;
+  return msg?.guildId ? String(msg.guildId) : (msg?.guild?.id ? String(msg.guild.id) : null);
+}
+
+function getGuild(context: CommandContext): any {
+  const msg: any = context.message;
+  return msg?.guild ?? null;
+}
+
+function getMember(context: CommandContext): any {
+  const msg: any = context.message;
+  return msg?.member ?? null;
+}
+
+async function hasManageGuild(context: CommandContext): Promise<boolean> {
+  const guild = getGuild(context);
+  const member = getMember(context);
+  if (!guild) return false;
+  if (member?.permissions?.has) {
+    // PermissionFlags.ManageGuild
+    return member.permissions.has(1n << 5n) || member.permissions.has("ManageGuild");
+  }
+  // fallback: try fetching member
+  const userId = getAuthorId(context);
+  if (!userId || !guild?.members?.fetch) return false;
+  try {
+    const m = await guild.members.fetch(userId);
+    return m?.permissions?.has?.(1n << 5n) || m?.permissions?.has?.("ManageGuild") || false;
+  } catch {
+    return false;
+  }
+}
+
+async function execute(context: CommandContext, args: string[]) {
+  if (context.socialType !== "fluxer") return;
+  const guildId = getGuildId(context);
+  if (!guildId) {
+    await reply(context, "このコマンドはサーバー内で使用してください。");
+    return;
+  }
+
+  if (!(await hasManageGuild(context))) {
+    await reply(context, "このコマンドを実行する権限がありません。（Manage Guild が必要）");
+    return;
+  }
+
+  const sub = args[0];
+  if (!sub) {
+    await reply(context, usageText());
+    return;
+  }
+
+  if (sub === "create") {
+    const automodId = args[1] as AutoModId | undefined;
+    if (!automodId) return reply(context, "使用方法: `!.automod create <automod_id>`");
+    if (!AUTOMOD_IDS.includes(automodId)) return reply(context, invalidAutomodText());
+
+    const existing = await prisma.autoModSetting.findUnique({
+      where: { guildId_automodId: { guildId, automodId } },
+    });
+    if (existing) {
+      await reply(context, "そのAutoModはすでに有効です。");
+      return;
+    }
+    await prisma.autoModSetting.create({ data: { guildId, automodId } });
+    await reply(context, `「${automodId}」というAutoModを有効にしました。`);
+    return;
+  }
+
+  if (sub === "delete") {
+    const automodId = args[1] as AutoModId | undefined;
+    if (!automodId) return reply(context, "使用方法: `!.automod delete <automod_id>`");
+    if (!AUTOMOD_IDS.includes(automodId)) return reply(context, invalidAutomodText());
+
+    const existing = await prisma.autoModSetting.findUnique({
+      where: { guildId_automodId: { guildId, automodId } },
+    });
+    if (!existing) {
+      await reply(context, "そのAutoModはすでに無効です。");
+      return;
+    }
+    await prisma.autoModSetting.delete({
+      where: { guildId_automodId: { guildId, automodId } },
+    });
+    await reply(context, `「${automodId}」というAutoModを無効にしました。`);
+    return;
+  }
+
+  if (sub === "punishment") {
+    const countRaw = args[1];
+    const action = args[2] as ActionId | undefined;
+    if (!countRaw || !action) {
+      await reply(context, "使用方法: `!.automod punishment <count> <action>`");
+      return;
+    }
+    const count = Number.parseInt(countRaw, 10);
+    if (!Number.isFinite(count) || count < 1) {
+      await reply(context, "不正な数字です。");
+      return;
+    }
+    if (!ACTION_IDS.includes(action)) {
+      await reply(context, `不正なアクションIDです。\n使用可能なID一覧: ${ACTION_IDS.join(", ")}`);
+      return;
+    }
+
+    await prisma.punishment.upsert({
+      where: { guildId_count: { guildId, count } },
+      update: { action },
+      create: { guildId, count, action },
+    });
+    await reply(context, `${count}回目の警告で、${action}を実行するようにしました。`);
+    return;
+  }
+
+  if (sub === "punishments") {
+    const rows = await prisma.punishment.findMany({
+      where: { guildId },
+      orderBy: { count: "asc" },
+    });
+    const text =
+      rows
+        .filter((r: any) => r.action !== "none")
+        .map((r: any) => `${r.count}回目: ${r.action}`)
+        .join("\n") || "設定されていません。";
+    await reply(context, `**何回目の警告で何をするか**\n${text}`);
+    return;
+  }
+
+  await reply(context, usageText());
+}
+
+export default { commandName, commandData, execute };
