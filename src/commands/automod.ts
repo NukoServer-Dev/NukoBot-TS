@@ -1,5 +1,6 @@
 import type { CommandContext, Commands } from "@nekodev123/botjs";
 import { prisma } from "../lib/db.js";
+import { Colors } from "discord.js";
 
 export const AUTOMODS = {
   invite: {
@@ -190,7 +191,18 @@ async function execute(context: CommandContext, args: string[]) {
         wlRows.length > 0
           ? wlRows.map((r: any) => `- ${formatWhitelistTarget(String(r.targetType), String(r.targetId))}`).join("\n")
           : "- 未設定";
-      await reply(context, `**AutoModホワイトリスト（対象外）**\n${wlText}`);
+      await context.message.reply({
+        embeds: [
+          {
+            description: wlText,
+            title: "AutoModホワイトリスト",
+            color: Colors.Blue
+          }
+        ],
+        allowedMentions: {
+          parse: []
+        }
+      })
       return;
     }
 
