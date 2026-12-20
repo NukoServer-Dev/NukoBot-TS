@@ -82,7 +82,7 @@ async function execute(context: CommandContext, args: string[]) {
   }
 
   if (!(await hasManageRoles(context))) {
-    await reply(context, "このコマンドを実行する権限がありません。（Manage Roles が必要）");
+    await reply(context, "このコマンドを実行する権限がありません。\n（ロール管理権限 が必要）");
     return;
   }
 
