@@ -1,5 +1,5 @@
 import type { CommandContext, Commands } from "@nekodev123/botjs";
-import { AttachmentBuilder, Colors } from "discord.js";
+import { Colors } from "discord.js";
 
 const commandName = "skin";
 const commandData: Commands = {

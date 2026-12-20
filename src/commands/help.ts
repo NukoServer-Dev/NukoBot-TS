@@ -26,7 +26,7 @@ async function execute(context: CommandContext) {
                     fields: [
                         {
                             name: "楽しいコマンド",
-                            value: "`/omikuji` `/skin`"
+                            value: "`/omikuji` `/skin` `/fox` `/5000`"
                         },
                         {
                             name: "Bot関連",
@@ -53,7 +53,7 @@ async function execute(context: CommandContext) {
                         },
                         {
                             name: "楽しいコマンド",
-                            value: "`!.omikuji` `!.skin` `!.fox`"
+                            value: "`!.omikuji` `!.skin` `!.fox` `!.5000`"
                         },
                         {
                             name: "Bot関連",
