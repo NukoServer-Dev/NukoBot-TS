@@ -117,7 +117,7 @@ async function execute(context: CommandContext) {
             userEmbeds.push(new EmbedBuilder({
                 color: Colors.Green,
                 title: "メンバーの情報も表示しています。",
-                description: `${userData.username}はこのサーバーに参加しています。`,
+                description: `このサーバーに${userData.username}が参加しているため表示しています。`,
                 thumbnail: {
                     url: userData.displayAvatarURL()
                 },

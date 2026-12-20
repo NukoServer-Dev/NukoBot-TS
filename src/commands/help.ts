@@ -52,6 +52,10 @@ async function execute(context: CommandContext) {
                             value: "`!.rp` `!.automod` `!.clear_warn`"
                         },
                         {
+                            name: "情報コマンド",
+                            value: "`!.user`"
+                        },
+                        {
                             name: "楽しいコマンド",
                             value: "`!.omikuji` `!.skin` `!.fox` `!.5000`"
                         },
