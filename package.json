@@ -1,0 +1,27 @@
+{
+  "name": "nukobot-ts",
+  "version": "1.0.0",
+  "description": "ぬこぬこBot（TS）",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NukoServer-Dev/NukoBot-TS.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/NukoServer-Dev/NukoBot-TS/issues"
+  },
+  "homepage": "https://github.com/NukoServer-Dev/NukoBot-TS#readme",
+  "dependencies": {
+    "@fluxerjs/core": "^3.5.0",
+    "@nekodev123/botjs": "^1.0.4",
+    "discord.js": "^14.28.1",
+    "dotenv": "^18.0.10"
+  }
+}
