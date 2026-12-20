@@ -24,7 +24,7 @@ services:
       DATABASE_URL: postgresql://nukobot:nukobot@db:5432/nukobot?schema=public
       # Path to legacy SQLite DB for one-time import (mounted below)
       SQLITE_IMPORT_PATH: /app/data/data.db
-      DEBUG: "1"
+      DEBUG: "0"
     volumes:
       # Mount existing SQLite data so first startup can import settings.
       - ./data:/app/data
