@@ -132,7 +132,10 @@ async function execute(context: CommandContext) {
         }
 
         await context.message.reply({
-            embeds: userEmbeds.map((embed) => embed.toJSON()) as never
+            embeds: userEmbeds.map((embed) => embed.toJSON()) as never,
+            allowedMentions: {
+                parse: []
+            }
         })
     }
 }
