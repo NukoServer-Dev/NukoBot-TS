@@ -53,7 +53,7 @@ async function execute(context: CommandContext) {
                         },
                         {
                             name: "楽しいコマンド",
-                            value: "`!.omikuji` `!.skin`"
+                            value: "`!.omikuji` `!.skin` `!.fox`"
                         },
                         {
                             name: "Bot関連",

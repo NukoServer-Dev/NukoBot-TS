@@ -54,7 +54,7 @@ if (process.env.BOT_TYPE == "discord") {
         setInterval(() => {
             fluxerClient.user?.setPresence({
                 status: 'online',
-                customStatus: { text: `!.help | ${fluxerClient.guilds.size} servers` },
+                customStatus: { text: `!.help | ${fluxerClient.guilds.size}鯖` },
             });
         }, 10000)
     })
